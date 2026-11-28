@@ -39,9 +39,9 @@ public sealed class ClientTests
     [Fact]
     public async Task PublicOperationSendsNoCredentials()
     {
-        var handler = new StubHandler().Json("{\"data\":[]}");
+        var handler = new StubHandler().Json("{\"keys\":[]}");
         using var client = Sdk.Client(handler, options => options.DefaultHeaders["Authorization"] = "Bearer leak");
-        await client.Platform.ListUsageRatesAsync();
+        await client.Verification.ListKeysAsync();
         var request = Assert.Single(handler.Requests);
         Assert.Null(request.Header("x-api-key"));
         Assert.Null(request.Header("Authorization"));

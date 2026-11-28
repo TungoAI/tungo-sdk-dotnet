@@ -24,30 +24,30 @@ public sealed class ModelTests
     [Fact]
     public void UnknownPropertiesSurviveARoundTrip()
     {
-        const string Json = "{\"id\":\"d1\",\"title\":\"Report\",\"title_source\":\"user\",\"future\":{\"a\":[1,2]}}";
-        var renamed = JsonSerializer.Deserialize(Json, TungoJsonContext.Shared.ChatDialogRenamed)!;
-        Assert.Equal("d1", renamed.Id);
-        Assert.Equal("Report", renamed.Title);
+        const string Json = "{\"endpoint_id\":\"ep_1\",\"secret\":\"whsec_x\",\"future\":{\"a\":[1,2]}}";
+        var renamed = JsonSerializer.Deserialize(Json, TungoJsonContext.Shared.WebhookSecret)!;
+        Assert.Equal("ep_1", renamed.EndpointId);
+        Assert.Equal("whsec_x", renamed.Secret);
         Assert.NotNull(renamed.AdditionalProperties);
         Assert.Equal(2, renamed.AdditionalProperties["future"].GetProperty("a")[1].GetInt32());
-        Assert.Equal(Json, JsonSerializer.Serialize(renamed, TungoJsonContext.Shared.ChatDialogRenamed));
+        Assert.Equal(Json, JsonSerializer.Serialize(renamed, TungoJsonContext.Shared.WebhookSecret));
     }
 
     [Fact]
     public void MissingRequiredPropertyFailsDecodingExceptInEvents()
     {
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("{\"id\":\"d1\"}", TungoJsonContext.Shared.ChatDialogRenamed));
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<ChatDialogRenamed>("{\"id\":\"d1\"}", TungoJson.Options));
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("{\"endpoint_id\":\"ep_1\"}", TungoJsonContext.Shared.WebhookSecret));
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize<WebhookSecret>("{\"endpoint_id\":\"ep_1\"}", TungoJson.Options));
 
         // Events and error details are read tolerantly, nested values included.
-        var partial = JsonSerializer.Deserialize("{\"id\":\"d1\"}", TungoJsonContext.Tolerant.ChatDialogRenamed)!;
-        Assert.Equal("d1", partial.Id);
-        Assert.Null(partial.Title);
+        var partial = JsonSerializer.Deserialize("{\"endpoint_id\":\"ep_1\"}", TungoJsonContext.Tolerant.WebhookSecret)!;
+        Assert.Equal("ep_1", partial.EndpointId);
+        Assert.Null(partial.Secret);
         var step = JsonSerializer.Deserialize("{\"type\":\"text\",\"step\":2}", TungoJsonContext.Tolerant.ChatEvent)!;
         Assert.Null(step.AsText!.Delta);
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("{\"type\":\"text\",\"step\":2}", TungoJsonContext.Shared.ChatEvent));
         Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("{\"type\":\"text\",\"delta\":5}", TungoJsonContext.Tolerant.ChatEvent));
-        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("{\"id\":5,\"title\":\"t\"}", TungoJsonContext.Shared.ChatDialogRenamed));
+        Assert.Throws<JsonException>(() => JsonSerializer.Deserialize("{\"endpoint_id\":5,\"secret\":\"s\"}", TungoJsonContext.Shared.WebhookSecret));
     }
 
     [Fact]
@@ -85,13 +85,13 @@ public sealed class ModelTests
     [Fact]
     public void Int64IsExact()
     {
-        const string Json = "{\"amount_tiyn\":9007199254740993,\"api_key_id\":null,\"at\":\"2026-01-01T00:00:00+05:00\",\"balance_after_tiyn\":-9223372036854775808,\"documents\":null,"
-            + "\"id\":\"l1\",\"kind\":\"usage\",\"model\":null,\"note\":null,\"payment_id\":null,\"request_id\":null}";
-        var entry = JsonSerializer.Deserialize(Json, TungoJsonContext.Shared.PlatformLedgerEntry)!;
-        Assert.Equal(9007199254740993L, entry.AmountTiyn);
-        Assert.Equal(long.MinValue, entry.BalanceAfterTiyn);
-        Assert.Equal("2026-01-01T00:00:00+05:00", entry.At);
-        Assert.Contains("9007199254740993", JsonSerializer.Serialize(entry, TungoJsonContext.Shared.PlatformLedgerEntry), StringComparison.Ordinal);
+        const string Json = "{\"balance_tiyn\":9007199254740993,\"enabled\":true}";
+        var balance = JsonSerializer.Deserialize(Json, TungoJsonContext.Shared.PlatformBalance)!;
+        Assert.Equal(9007199254740993L, balance.BalanceTiyn);
+        Assert.True(balance.Enabled);
+        Assert.Contains("9007199254740993", JsonSerializer.Serialize(balance, TungoJsonContext.Shared.PlatformBalance), StringComparison.Ordinal);
+        var negative = JsonSerializer.Deserialize("{\"balance_tiyn\":-9223372036854775808,\"enabled\":false}", TungoJsonContext.Shared.PlatformBalance)!;
+        Assert.Equal(long.MinValue, negative.BalanceTiyn);
     }
 
     [Fact]
@@ -161,11 +161,11 @@ public sealed class ModelTests
     [Fact]
     public void RecordsCompareByValueAndSupportWith()
     {
-        var first = new ChatDialogPatch { Title = "A" };
-        var second = first with { Title = "B" };
-        Assert.Equal("A", first.Title);
-        Assert.Equal("B", second.Title);
-        Assert.Equal(first, new ChatDialogPatch { Title = "A" });
+        var first = new AutomationHookPatch { Name = "A" };
+        var second = first with { Name = "B" };
+        Assert.Equal("A", first.Name);
+        Assert.Equal("B", second.Name);
+        Assert.Equal(first, new AutomationHookPatch { Name = "A" });
     }
 
     [Fact]

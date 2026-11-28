@@ -63,7 +63,6 @@ public sealed class TungoClient : IDisposable
         Transport = new TungoTransport(options, apiKey, baseUrl);
         Workspaces = new WorkspacesResource(this);
         Companies = new CompaniesResource(this);
-        Platform = new PlatformResource(this);
         ApiKeys = new ApiKeysResource(this);
         Webhooks = new WebhooksResource(this);
         Chat = new ChatResource(this);
@@ -75,7 +74,6 @@ public sealed class TungoClient : IDisposable
         Onec = new OnecResource(this);
         Automations = new AutomationsResource(this);
         Verification = new VerificationResource(this);
-        Releases = new ReleasesResource(this);
     }
 
     /// <summary>The base address requests are sent to.</summary>
@@ -87,16 +85,13 @@ public sealed class TungoClient : IDisposable
     /// <summary>The default company of company-scoped operations.</summary>
     public string? CompanyId { get; }
 
-    /// <summary>Организации (workspace), доступные ключу API</summary>
+    /// <summary>Организации (workspace), доступные ключу API, и остаток баланса платформы</summary>
     public WorkspacesResource Workspaces { get; }
 
     /// <summary>Компании организации и их карточки</summary>
     public CompaniesResource Companies { get; }
 
-    /// <summary>Баланс платформы, книга движений, отчёты о расходе, лимиты, аудит и тарифы моделей</summary>
-    public PlatformResource Platform { get; }
-
-    /// <summary>Сведения о текущем ключе API и статистика его расхода</summary>
+    /// <summary>Сведения о текущем ключе API: права, срок, траты месяца и почему вызовы не пройдут</summary>
     public ApiKeysResource ApiKeys { get; }
 
     /// <summary>Исходящие вебхуки организации (Svix): адреса, каталог событий, доставки и проверка подписи</summary>
@@ -128,9 +123,6 @@ public sealed class TungoClient : IDisposable
 
     /// <summary>Публичная проверка электронной подписи документов Tungo: по коду, по файлу, по блоку QR и ключи подписи (без ключа API)</summary>
     public VerificationResource Verification { get; }
-
-    /// <summary>Публичный список загрузок: расширение 1С и Tungo Connector (без ключа API)</summary>
-    public ReleasesResource Releases { get; }
 
     internal TungoTransport Transport { get; }
 

@@ -116,6 +116,14 @@ internal sealed class TungoTransport : IDisposable
         return response;
     }
 
+    /// <summary>Sends a call whose success response is a file: the body is kept as bytes, never decoded. Errors are read from the JSON envelope as for every other call.</summary>
+    public async Task<DownloadedFile> DownloadAsync(TungoRequest request, RequestOptions? options, CancellationToken cancellationToken)
+    {
+        var (response, body) = await ExecuteAsync(request, options, cancellationToken).ConfigureAwait(false);
+        options?.OnResponse?.Invoke(response);
+        return new DownloadedFile(body, response);
+    }
+
     public TungoStream<T> Stream<T>(TungoRequest request, JsonTypeInfo<T> typeInfo, bool errorIsEvent, RequestOptions? options, CancellationToken cancellationToken)
     {
         // Fail before the caller starts iterating when the call cannot be made at all.
@@ -617,7 +625,7 @@ internal sealed class TungoTransport : IDisposable
                 SetHeader(message, header.Key, header.Value);
             }
 
-            SetHeader(message, "Accept", streaming ? "text/event-stream" : "application/json");
+            SetHeader(message, "Accept", streaming ? "text/event-stream" : request.Accept);
             SetHeader(message, "User-Agent", TungoSdkInfo.UserAgent);
             if (request.Auth == TungoAuth.ApiKey)
             {

@@ -8,13 +8,14 @@ internal static class Program
     {
         if (args.Length != 1)
         {
-            Console.Error.WriteLine("usage: Tungo.Sdk.Examples <Config|Errors|Money|Pagination|PatchNull|QuickStart|Retries|Streaming|Waiting|Webhooks>");
+            Console.Error.WriteLine("usage: Tungo.Sdk.Examples <Config|Downloads|Errors|Money|Pagination|PatchNull|QuickStart|Retries|Streaming|Waiting|Webhooks>");
             return 2;
         }
 
         Task? run = args[0] switch
         {
             "Config" => ConfigExample.RunAsync(),
+            "Downloads" => DownloadsExample.RunAsync(),
             "Errors" => ErrorsExample.RunAsync(),
             "Money" => MoneyExample.RunAsync(),
             "Pagination" => PaginationExample.RunAsync(),

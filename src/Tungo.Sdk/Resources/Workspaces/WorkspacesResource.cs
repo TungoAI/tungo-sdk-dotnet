@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Tungo.Sdk;
 
-/// <summary>Организации (workspace), доступные ключу API</summary>
+/// <summary>Организации (workspace), доступные ключу API, и остаток баланса платформы</summary>
 public sealed class WorkspacesResource
 {
     private readonly TungoClient _client;
@@ -24,6 +24,20 @@ public sealed class WorkspacesResource
     {
         var request = ListRequest(options);
         var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ListWorkspacesResponse, options, cancellationToken).ConfigureAwait(false);
+        return value;
+    }
+
+    private TungoRequest GetBalanceRequest(RequestOptions? options)
+    {
+        var request = new TungoRequest(HttpMethod.Get, "/v1/workspaces/{ws}/platform/balance", "/v1/workspaces/" + TungoPath.Segment(_client.ResolveWorkspaceId(options), "workspaceId") + "/platform/balance", TungoAuth.ApiKey);
+        return request;
+    }
+
+    /// <summary>Остаток баланса платформы (GET /v1/workspaces/{ws}/platform/balance).</summary>
+    public async Task<PlatformBalance> GetBalanceAsync(RequestOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        var request = GetBalanceRequest(options);
+        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.PlatformBalance, options, cancellationToken).ConfigureAwait(false);
         return value;
     }
 }

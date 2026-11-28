@@ -52,6 +52,16 @@ public sealed class ConformanceTests
     }
 
     [Fact]
+    public void ContentDispositionFileName()
+    {
+        Vectors.ForEach(Vectors.Cases("content_disposition"), item =>
+        {
+            var header = Vectors.OptionalString(item, "header");
+            Assert.Equal(Vectors.OptionalString(item.GetProperty("expect"), "filename"), ContentDisposition.FileName(header));
+        });
+    }
+
+    [Fact]
     public void HookSignatureSign()
     {
         Vectors.ForEach(Vectors.Cases("hook_signature", "sign"), item =>

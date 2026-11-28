@@ -46,6 +46,9 @@ internal sealed class TungoRequest
     /// <summary>A non-streaming chat turn: it gets the long default time limit.</summary>
     public bool LongRunning { get; set; }
 
+    /// <summary>The Accept header of a call that is not a stream: <c>*/*</c> for a file download.</summary>
+    public string Accept { get; set; } = "application/json";
+
     public List<KeyValuePair<string, string>> Headers { get; } = new();
 
     public void AddHeader(string name, string? value)

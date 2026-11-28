@@ -406,24 +406,4 @@ public sealed class AutomationsResource
         var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.CompanyAutonomy, options, cancellationToken).ConfigureAwait(false);
         return value;
     }
-
-    private TungoRequest PutAutonomyRequest(CompanyAutonomyInput body, RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Put, "/v1/companies/{co}/autonomy", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/autonomy", TungoAuth.ApiKey);
-        request.SetJsonBody(body, TungoJsonContext.Shared.CompanyAutonomyInput);
-        return request;
-    }
-
-    /// <summary>Изменить доверие ИИ в компании (PUT /v1/companies/{co}/autonomy).</summary>
-    public async Task<CompanyAutonomy> PutAutonomyAsync(CompanyAutonomyInput body, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        if (body is null)
-        {
-            throw new ArgumentNullException(nameof(body));
-        }
-
-        var request = PutAutonomyRequest(body, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.CompanyAutonomy, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
 }

@@ -243,18 +243,4 @@ public sealed class WebhooksResource
         var request = ResendMessageRequest(id, body, options);
         await _client.Transport.SendAsync(request, options, cancellationToken).ConfigureAwait(false);
     }
-
-    private TungoRequest GetUsageRequest(RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Get, "/v1/workspaces/{ws}/webhooks/usage", "/v1/workspaces/" + TungoPath.Segment(_client.ResolveWorkspaceId(options), "workspaceId") + "/webhooks/usage", TungoAuth.ApiKey);
-        return request;
-    }
-
-    /// <summary>Счётчик событий месяца (GET /v1/workspaces/{ws}/webhooks/usage).</summary>
-    public async Task<WebhookUsage> GetUsageAsync(RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        var request = GetUsageRequest(options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.WebhookUsage, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
 }

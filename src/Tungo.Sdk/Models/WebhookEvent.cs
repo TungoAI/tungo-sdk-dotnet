@@ -6,7 +6,7 @@ namespace Tungo.Sdk;
 
 /// <summary>Any outgoing webhook event: the envelope is selected by `type`.</summary>
 /// <remarks>
-/// One of: <see cref="WebhookEventApiKeyCapReached" />, <see cref="WebhookEventApiKeyExpiring" />, <see cref="WebhookEventAutomationRunCompleted" />, <see cref="WebhookEventAutomationRunFailed" />, <see cref="WebhookEventAutomationRunNotice" />, <see cref="WebhookEventAutomationWriteUnknown" />, <see cref="WebhookEventBankStatementReceived" />, <see cref="WebhookEventBatchCompleted" />, <see cref="WebhookEventBatchFailed" />, <see cref="WebhookEventChatTurnCompleted" />, <see cref="WebhookEventEsfIncomingReceived" />, <see cref="WebhookEventOnecConnectionChanged" />, <see cref="WebhookEventPaymentFailed" />, <see cref="WebhookEventPaymentSucceeded" />, <see cref="WebhookEventPing" />, <see cref="WebhookEventPlatformBalanceExhausted" />, <see cref="WebhookEventPlatformBalanceLow" />, <see cref="WebhookEventPlatformCapThresholdReached" />, <see cref="WebhookEventProposalAwaitingApproval" />, <see cref="WebhookEventProposalFailed" />, <see cref="WebhookEventProposalRejected" />, <see cref="WebhookEventProposalWritten" />.
+/// One of: <see cref="WebhookEventApiKeyCapReached" />, <see cref="WebhookEventApiKeyExpiring" />, <see cref="WebhookEventAutomationRunCompleted" />, <see cref="WebhookEventAutomationRunFailed" />, <see cref="WebhookEventAutomationRunNotice" />, <see cref="WebhookEventAutomationWriteUnknown" />, <see cref="WebhookEventBankStatementReceived" />, <see cref="WebhookEventBatchCompleted" />, <see cref="WebhookEventBatchFailed" />, <see cref="WebhookEventChatTurnCompleted" />, <see cref="WebhookEventEsfIncomingReceived" />, <see cref="WebhookEventOnecConnectionChanged" />, <see cref="WebhookEventPing" />, <see cref="WebhookEventPlatformBalanceExhausted" />, <see cref="WebhookEventPlatformBalanceLow" />, <see cref="WebhookEventPlatformCapThresholdReached" />, <see cref="WebhookEventProposalAwaitingApproval" />, <see cref="WebhookEventProposalFailed" />, <see cref="WebhookEventProposalRejected" />, <see cref="WebhookEventProposalWritten" />.
 /// A variant this SDK does not know yet is kept as raw JSON: <see cref="IsUnknown" /> is true and <see cref="Json" /> holds it.
 /// </remarks>
 [JsonConverter(typeof(WebhookEvent.Converter))]
@@ -88,18 +88,6 @@ public sealed class WebhookEvent
     /// <summary>Wraps a <see cref="WebhookEventOnecConnectionChanged" />.</summary>
     public WebhookEvent(WebhookEventOnecConnectionChanged value)
         : this(value ?? throw new ArgumentNullException(nameof(value)), "onec.connection.changed", null)
-    {
-    }
-
-    /// <summary>Wraps a <see cref="WebhookEventPaymentFailed" />.</summary>
-    public WebhookEvent(WebhookEventPaymentFailed value)
-        : this(value ?? throw new ArgumentNullException(nameof(value)), "payment.failed", null)
-    {
-    }
-
-    /// <summary>Wraps a <see cref="WebhookEventPaymentSucceeded" />.</summary>
-    public WebhookEvent(WebhookEventPaymentSucceeded value)
-        : this(value ?? throw new ArgumentNullException(nameof(value)), "payment.succeeded", null)
     {
     }
 
@@ -199,12 +187,6 @@ public sealed class WebhookEvent
     /// <summary>The value as <see cref="WebhookEventOnecConnectionChanged" />, or null when it is another variant.</summary>
     public WebhookEventOnecConnectionChanged? AsOnecConnectionChanged => Value as WebhookEventOnecConnectionChanged;
 
-    /// <summary>The value as <see cref="WebhookEventPaymentFailed" />, or null when it is another variant.</summary>
-    public WebhookEventPaymentFailed? AsPaymentFailed => Value as WebhookEventPaymentFailed;
-
-    /// <summary>The value as <see cref="WebhookEventPaymentSucceeded" />, or null when it is another variant.</summary>
-    public WebhookEventPaymentSucceeded? AsPaymentSucceeded => Value as WebhookEventPaymentSucceeded;
-
     /// <summary>The value as <see cref="WebhookEventPing" />, or null when it is another variant.</summary>
     public WebhookEventPing? AsPing => Value as WebhookEventPing;
 
@@ -264,12 +246,6 @@ public sealed class WebhookEvent
 
     /// <summary>Wraps a <see cref="WebhookEventOnecConnectionChanged" />.</summary>
     public static implicit operator WebhookEvent(WebhookEventOnecConnectionChanged value) => new(value);
-
-    /// <summary>Wraps a <see cref="WebhookEventPaymentFailed" />.</summary>
-    public static implicit operator WebhookEvent(WebhookEventPaymentFailed value) => new(value);
-
-    /// <summary>Wraps a <see cref="WebhookEventPaymentSucceeded" />.</summary>
-    public static implicit operator WebhookEvent(WebhookEventPaymentSucceeded value) => new(value);
 
     /// <summary>Wraps a <see cref="WebhookEventPing" />.</summary>
     public static implicit operator WebhookEvent(WebhookEventPing value) => new(value);
@@ -336,10 +312,6 @@ public sealed class WebhookEvent
                     return new WebhookEvent(root.Deserialize(TungoJsonContext.For(options).WebhookEventEsfIncomingReceived)!, tag, null);
                 case "onec.connection.changed":
                     return new WebhookEvent(root.Deserialize(TungoJsonContext.For(options).WebhookEventOnecConnectionChanged)!, tag, null);
-                case "payment.failed":
-                    return new WebhookEvent(root.Deserialize(TungoJsonContext.For(options).WebhookEventPaymentFailed)!, tag, null);
-                case "payment.succeeded":
-                    return new WebhookEvent(root.Deserialize(TungoJsonContext.For(options).WebhookEventPaymentSucceeded)!, tag, null);
                 case "ping":
                     return new WebhookEvent(root.Deserialize(TungoJsonContext.For(options).WebhookEventPing)!, tag, null);
                 case "platform.balance_exhausted":
@@ -400,12 +372,6 @@ public sealed class WebhookEvent
                     break;
                 case WebhookEventOnecConnectionChanged variant:
                     JsonSerializer.Serialize(writer, variant, TungoJsonContext.For(options).WebhookEventOnecConnectionChanged);
-                    break;
-                case WebhookEventPaymentFailed variant:
-                    JsonSerializer.Serialize(writer, variant, TungoJsonContext.For(options).WebhookEventPaymentFailed);
-                    break;
-                case WebhookEventPaymentSucceeded variant:
-                    JsonSerializer.Serialize(writer, variant, TungoJsonContext.For(options).WebhookEventPaymentSucceeded);
                     break;
                 case WebhookEventPing variant:
                     JsonSerializer.Serialize(writer, variant, TungoJsonContext.For(options).WebhookEventPing);

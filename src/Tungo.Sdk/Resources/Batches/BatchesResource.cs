@@ -105,6 +105,23 @@ public sealed class BatchesResource
         return _client.Transport.Stream(request, TungoJsonContext.Tolerant.ChatEvent, true, options, cancellationToken);
     }
 
+    private TungoRequest ExportRequest(string id, BatchesExportParams? parameters, RequestOptions? options)
+    {
+        var request = new TungoRequest(HttpMethod.Get, "/v1/companies/{co}/batch/{id}/export", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/batch/" + TungoPath.Segment(id, nameof(id)) + "/export", TungoAuth.ApiKey);
+        request.Accept = "*/*";
+        var query = new QueryBuilder();
+        query.Add("format", parameters?.Format?.Value);
+        request.Query = query.ToString();
+        return request;
+    }
+
+    /// <summary>Скачать результат задания файлом. Returns the downloaded file: its bytes, the name from Content-Disposition, the content type and the response (GET /v1/companies/{co}/batch/{id}/export).</summary>
+    public async Task<DownloadedFile> ExportAsync(string id, BatchesExportParams? parameters = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
+    {
+        var request = ExportRequest(id, parameters, options);
+        return await _client.Transport.DownloadAsync(request, options, cancellationToken).ConfigureAwait(false);
+    }
+
     private TungoRequest StopRequest(string id, RequestOptions? options)
     {
         var request = new TungoRequest(HttpMethod.Post, "/v1/companies/{co}/batch/{id}/stop", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/batch/" + TungoPath.Segment(id, nameof(id)) + "/stop", TungoAuth.ApiKey);

@@ -5,7 +5,7 @@ namespace Tungo.Sdk;
 public static class TungoSdkInfo
 {
     /// <summary>The version of the SDK.</summary>
-    public const string Version = "1.0.0"; // x-release-version
+    public const string Version = "2.0.0"; // x-release-version
 
     /// <summary>The version of the API contract the SDK was generated from.</summary>
     public const string ContractVersion = "0.1.0";
@@ -28,8 +28,6 @@ public static class TungoSdkInfo
         "chat.turn.completed",
         "esf.incoming.received",
         "onec.connection.changed",
-        "payment.failed",
-        "payment.succeeded",
         "ping",
         "platform.balance_exhausted",
         "platform.balance_low",

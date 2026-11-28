@@ -3,9 +3,9 @@
 <div align="center">
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo02.svg" />
-  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo03.svg" />
-  <img alt="Tungo AI" src="https://raw.githubusercontent.com/TungoAI/.github/main/assets/logo03.svg" width="240" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/TungoAI/tungo-sdk-dotnet/main/.github/logo-dark.svg" />
+  <source media="(prefers-color-scheme: light)" srcset="https://raw.githubusercontent.com/TungoAI/tungo-sdk-dotnet/main/.github/logo.svg" />
+  <img alt="Tungo AI" src="https://raw.githubusercontent.com/TungoAI/tungo-sdk-dotnet/main/.github/logo.svg" width="240" />
 </picture>
 
 # .NET үшін Tungo SDK
@@ -18,7 +18,7 @@
 
 [English](https://github.com/TungoAI/tungo-sdk-dotnet/blob/main/README.md) · [Русский](https://github.com/TungoAI/tungo-sdk-dotnet/blob/main/README.ru.md) · **Қазақша**
 
-[tungo.kz](https://tungo.kz) · [Жылдам бастау](#жылдам-бастау) · [API анықтамалығы](#api-анықтамалығы) · [Өзгерістер тарихы](https://github.com/TungoAI/tungo-sdk-dotnet/blob/main/CHANGELOG.md) · [Өтініштер](https://github.com/TungoAI/tungo-sdk-dotnet/issues)
+[tungo.kz](https://tungo.kz) · [Жылдам бастау](#жылдам-бастау) · [API анықтамалығы](#api-анықтамалығы) · [Өзгерістер тарихы](https://github.com/TungoAI/tungo-sdk-dotnet/blob/main/CHANGELOG.md) · [Қолдау](https://app.tungo.kz)
 
 </div>
 
@@ -28,11 +28,9 @@ Tungo платформасының API-іне (`https://api.tungo.kz`) арна�
 
 Кітапхана API-дің OpenAPI келісімшартынан жасалады, сондықтан оның әдістері мен модельдері өзі жиналған келісімшартқа әрдайым сәйкес келеді.
 
-> Тек осы тілге қатысты ескертпелері бар толық нұсқа — [ағылшынша README](https://github.com/TungoAI/tungo-sdk-dotnet/blob/main/README.md) файлында.
-
 ## Талаптар
 
-Қолдау көрсетілетін нұсқалар мен тәуелділіктер [ағылшынша README](https://github.com/TungoAI/tungo-sdk-dotnet/blob/main/README.md#requirements) файлында келтірілген.
+.NET 8 немесе одан жаңа нұсқа, не болмаса .NET Standard 2.0 стандартын жүзеге асыратын кез келген орта (.NET Framework 4.6.2+, Mono, Unity). `net8.0` жинағының тәуелділіктері жоқ және ол trimming пен native AOT режимдерімен үйлесімді; `netstandard2.0` жинағы `System.Text.Json` және `Microsoft.Bcl.AsyncInterfaces` пакеттеріне тәуелді.
 
 ## Орнату
 
@@ -110,6 +108,10 @@ var company = await client.Companies.GetAsync(
 Console.WriteLine(company.Name);
 ```
 
+`TungoClient` ағындар үшін қауіпсіз; біреуін жасап, қайта қолдана беріңіз. `RequestOptions.OnResponse` шақырудың соңғы жауабының күйін, тақырыптарын, сұрау идентификаторын және сұраулар лимитінің тақырыптарын алады.
+
+Өз `HttpClient` клиентіңізді қолдансаңыз (`TungoClientOptions.HttpClient`): `httpClient.Timeout = Timeout.InfiniteTimeSpan` орнатыңыз, ал оның өңдегішінде `AllowAutoRedirect = false` қойыңыз. SDK әр сұрауға өз уақыт шектеуін қолданады; `Timeout` мәні параметрлердің `Timeout`/`ChatTimeout` мәнінен қысқа клиент (әдепкі 100 с дәл осындай) чат айналымдарын үзіп тастар еді, сондықтан `TungoClient` жасалған кезде ол `TungoConfigurationException` арқылы қабылданбайды. Клиент орындаған қайта бағыттау API кілтін басқа хостқа апарар еді: SDK жауап берген көзді (origin) өзі шақырған көзбен салыстырады және мұндай жауапты қайтармай, `TungoConfigurationException` лақтырады.
+
 ## Қателер
 
 Кез келген ақау — SDK-ның негізгі қатесінің ішкі түрі. HTTP қатесі бар жауап API қатесіне айналады: оның түрі жауап денесіндегі `error.type` өрісі бойынша, ал дене API-дің стандартты қатесі болмаса, HTTP күйі бойынша таңдалады:
@@ -168,6 +170,10 @@ catch (OperationCanceledException)
     Console.WriteLine("Cancelled by the caller.");
 }
 ```
+
+SDK-ның барлық ерекшеліктері (exception) `TungoException` класынан туындайды. `TungoApiException` класының әр `error.type` үшін бір ішкі класы бар (`TungoAuthenticationException`, `TungoPermissionException`, `TungoNotFoundException`, `TungoLimitException`, ...). API кілті немесе компания идентификаторы жоқ болса, кез келген сұрау жіберілмей тұрып, `TungoConfigurationException` лақтырылады.
+
+`TungoDecodeException` сервер сұрауды **қабылдап, орындағанын** (2xx күйі), бірақ оның жауабын оқу мүмкін болмағанын білдіреді: дене жарамды JSON емес, соңына дейін келмеген, келісімшарт талап ететін қасиет жоқ немесе ағынды шақыруға `text/event-stream` емес жауап келді. Ол ешқашан қайталанбайды. Сервердің не істегенін `StatusCode`, `RequestId` және `Body` (бастапқы жауап) көрсетеді; жазу операциясын қайта жібермес бұрын оның нәтижесін тексеріңіз.
 
 ## Қайталаулар және күту уақыты
 
@@ -255,6 +261,31 @@ var turn = await client.Chat.CreateStreamAsync(new ChatMessageRequest { Message 
 Console.WriteLine($"{turn.DialogId}: {turn.Text}");
 ```
 
+`Chat.ListEventsAsync`, `Feed.ListEventsAsync` және `Batches.ListEventsAsync` бірдей `TungoStream<T>` қайтарады. `TungoStream<T>.GetResponseAsync()` жауап тақырыптарын (мысалы, `X-Dialog-Id`) алғашқы оқиғаға дейін береді, ал `TungoStream<T>.LastEventId` — осы уақытқа дейін оқылған соңғы server-sent оқиғасының `id` мәні. Ағын соңғы `done` оқиғасынсыз аяқталса, `ToChatTurnAsync()` `TungoDecodeException` тудырады, сондықтан үзілген қосылым ешқашан дайын жауап сияқты көрінбейді; қарапайым `await foreach` жай ғана аяқталады. `text/event-stream` емес сәтті жауап — `TungoDecodeException`. Ерекше жағдай — API қайталанған `Idempotency-Key` үшін қайта беретін аяқталған чат айналымы (`Idempotent-Replayed: true` тақырыбы бар `application/json`): оның сақталған нәтижесі сол айналымның оқиғалары ретінде келеді де, `next` (бар болса, жалғастыру сұрақтары мен келесі әрекет) және `done` оқиғаларымен аяқталады.
+
+## Файлдарды жүктеп алу
+
+Файлмен жауап беретін операциялар (`chat.download_file` — ЖИ жинаған Excel, Word, PDF және CSV файлдары; `proposals.export` және `batches.export` — xlsx, csv немесе pdf) жүктелген файлды қайтарады: оның байттарын, `Content-Disposition` тақырыбындағы файл атауын (бар болса UTF-8 `filename*`, әйтпесе `filename`; сервер атау жібермесе, атау болмайды) және `Content-Type`. Файл толығымен жадқа оқылады. Қателер, қайталаулар және күту уақыты басқа сұраулардағыдай. Файл атауы — сервердің ұсынысы, қауіпсіз жол емес: одан тексерусіз жол құрастырмаңыз.
+
+```csharp
+using Tungo.Sdk;
+
+using var client = new TungoClient();
+
+// The whole file is held in memory: its bytes, the name from Content-Disposition and the content type.
+var file = await client.Proposals.ExportAsync("P-000123", new ProposalsExportParams { Format = GetCompanyProposalExportFormat.Pdf });
+
+// The name is the server's suggestion: keep only its last segment before using it as a path.
+var name = Path.GetFileName(file.FileName);
+var path = string.IsNullOrEmpty(name) ? "proposal.pdf" : name;
+await using (var output = File.Create(path))
+{
+    await output.WriteAsync(file.Content);
+}
+
+Console.WriteLine($"saved {file.Content.Length} bytes ({file.ContentType}) to {path}, request {file.RequestId}");
+```
+
 ## Вебхуктар
 
 Шығыс вебхуктарға Standard Webhooks (Svix) ерекшелігі бойынша қол қойылады. Тексеру функциясы сұраудың бастапқы денесі мен тақырыптарын (`webhook-*` немесе `svix-*`) қабылдайды, HMAC-SHA256 қолтаңбасын тұрақты уақытта, ал уақыт белгісін жүйелік сағаттан 300 с шегінде тексереді де, типтелген оқиғаны қайтарады. Кез келген мәселе вебхукты тексеру қатесі ретінде хабарланады. Құпия берілмесе, клиенттің вебхук құпиясы қолданылады.
@@ -294,6 +325,8 @@ var accepted = await client.SendHookAsync("th_...", "{\"invoice\":\"A-1\"}", sec
 Console.WriteLine(accepted.EventId);
 ```
 
+`TungoWebhooks.Verify` — статикалық нұсқасы; ол ASP.NET Core-ға тәуелді болмай-ақ `IEnumerable<KeyValuePair<string, string>>`, көп мәнді тақырыптар жиынтықтарын (ASP.NET Core `IHeaderDictionary`) және `HttpHeaders` қабылдайды. Қолтаңбалар тұрақты уақытта салыстырылады. Өз `signature_header` баптауымен жасалған хук қолтаңбаны сол тақырыпта қабылдайды: `SendHookAsync` әдісіне `signatureHeader: "x-my-signature"` (немесе `AutomationsPostHookParams` ішінде `SignatureHeader`) беріңіз.
+
 ## Ақша
 
 API сомаларды тиынмен (теңгенің 1/100 бөлігі) 64 биттік бүтін сандар түрінде береді. Ақша функциялары ондық жолдар мен дәл ондық мәндерді бөлшек сандардың қателігінсіз тиынға айналдырады, жартыны нөлден әрі қарай дөңгелектейді (`"1.005"` → `101`) және тиынды көрсету үшін пішімдейді (`4500000` → `45 000,00 ₸`). Жарамсыз енгізу типтелген қате тудырады.
@@ -309,27 +342,66 @@ bool valid = TungoMoney.IsValidBinIin("123456789012");
 Console.WriteLine($"{tiyn} {fromDecimal} {tenge} {text} {valid}");
 ```
 
+Модельдердегі сомалар — `long` түріндегі тиын. `ToTiyn(double)` ыңғайлылық үшін берілген және мәннің ең қысқа, дәл кері түрлендірілетін (round-trip) ондық пішіні арқылы өтеді.
+
+## Модельдер
+
+Келісімшарттың әр схемасы — `init` қасиеттері бар `sealed record`; келісімшарт талап ететін қасиеттер — C# тіліндегі `required` мүшелер. Міндетті қасиеті жоқ немесе түрі дұрыс емес мәні бар жауап денесі `TungoDecodeException` қатесімен аяқталады. Ағын оқиғалары, вебхук оқиғалары және қате мәліметтері төзімді оқылады: онда сервер жібермеген міндетті қасиет ағынды аяқтамай, әдепкі мәнінде қалдырылады (сілтемелік түр үшін `null`). Белгісіз JSON қасиеттері `AdditionalProperties` ішінде сақталады. Санамалар — жолға негізделген құрылымдар (struct): SDK-ның бұл нұсқасы білмейтін мән қатеге әкелмей, сақталады (`IsKnown` мәні false). Біріктірулер үлгі бойынша салыстыру (pattern matching) үшін `Value` ұсынады және белгісіз вариантты шикі JSON ретінде сақтайды (`IsUnknown`, `Json`).
+
+`PATCH` денесі «өзгеріссіз қалдыру» мен «null мәнін орнатуды» ажырата алады:
+
+```csharp
+using Tungo.Sdk;
+
+using var client = new TungoClient();
+
+// Optional<T> tells "leave unchanged" (not set) from "clear" (explicit null).
+var endpoint = await client.Webhooks.UpdateEndpointAsync("ep_123", new WebhookEndpointPatch
+{
+    Description = "Orders",                               // change
+    EventTypes = null,                                    // send "event_types": null
+    // Channels is not set: the property is not sent at all
+});
+Console.WriteLine(endpoint.Id);
+```
+
+## Ұзақ операцияларды күту
+
+```csharp
+using Tungo.Sdk;
+
+using var client = new TungoClient();
+
+var run = await client.RunScenarioAndWaitAsync(
+    "sc_123",
+    wait: new TungoWaitOptions { Timeout = TimeSpan.FromMinutes(5) });
+Console.WriteLine(run.State.IsKnown ? run.State.Value : $"new state: {run.State.Value}");
+
+var batch = await client.WaitForBatchAsync("bt_123");
+Console.WriteLine(batch.Running);
+```
+
+Көмекші әдістер өсіп отыратын аралықпен мезгіл-мезгіл сұрау жіберіп тұрады және `TungoWaitOptions.Timeout` өткенде `TungoTimeoutException` тудырады.
+
 ## API анықтамалығы
 
-Tungo платформасы API-інің келісімшартынан жасалған: **ресурстар — 15, әдістер — 100, вебхук оқиғаларының түрлері — 22**.
+Tungo платформасы API-інің келісімшартынан жасалған: **ресурстар — 13, әдістер — 83, вебхук оқиғаларының түрлері — 20**.
 
 | Ресурс | Сипаттама | Әдістер |
 | --- | --- | --- |
-| `client.Workspaces` | API кілтіне қолжетімді ұйымдар (workspace) | `ListAsync` |
+| `client.Workspaces` | API кілтіне қолжетімді ұйымдар (workspace) және платформа балансының қалдығы | `ListAsync` · `GetBalanceAsync` |
 | `client.Companies` | Ұйымның компаниялары және олардың карточкалары | `ListAsync` · `GetAsync` |
-| `client.Platform` | Платформа балансы, қозғалыстар кітабы, шығын есептері, лимиттер, аудит және модельдер тарифтері | `ListUsageRatesAsync` · `GetAccountAsync` · `GetAuditAsync / GetAuditAllAsync` · `GetLedgerAsync / GetLedgerAllAsync` · `ListLimitsAsync` · `ListRequestsAsync / ListRequestsAllAsync` · `GetUsageAsync` |
-| `client.ApiKeys` | Ағымдағы API кілті туралы мәлімет және оның шығын статистикасы | `GetCurrentAsync` · `GetCurrentUsageAsync` · `GetUsageAsync` |
-| `client.Webhooks` | Ұйымның шығыс вебхуктары (Svix): мекенжайлар, оқиғалар каталогы, жеткізулер және қолтаңбаны тексеру | `ListEndpointsAsync / ListEndpointsAllAsync` · `CreateEndpointAsync` · `GetEndpointAsync` · `UpdateEndpointAsync` · `DeleteEndpointAsync` · `ListEndpointAttemptsAsync / ListEndpointAttemptsAllAsync` · `RotateEndpointSecretAsync` · `TestEndpointAsync` · `ListEventTypesAsync` · `ListMessagesAsync / ListMessagesAllAsync` · `ListMessageAttemptsAsync / ListMessageAttemptsAllAsync` · `ResendMessageAsync` · `GetUsageAsync` |
-| `client.Chat` | ЖИ-бухгалтермен диалогтар: сұрақтар, ағынды чат (SSE), токендерді санау және тарих | `ListAsync / ListAllAsync` · `CreateAsync / CreateStreamAsync` · `CountTokensAsync` · `ListFilesAsync / ListFilesAllAsync` · `ListMentionsAsync` · `GetRatingOptionsAsync` · `ListSuggestionsAsync` · `CreateUploadAsync` · `DeleteUploadAsync` · `PutUploadPartAsync` · `GetAsync` · `UpdateAsync` · `DeleteAsync` · `AnswerAsync / AnswerStreamAsync` · `ListEventsAsync` · `RateMessageAsync` · `DeleteMessageRatingAsync` · `RateAsync` · `DismissRatingAsync` · `StopAsync` · `TranslateThinkingAsync` |
-| `client.Proposals` | ЖИ-бухгалтер ұсынған құжаттар: қарау, 1С-ке жазуды мақұлдау және қабылдамау | `ListAsync / ListAllAsync` · `ApproveBatchAsync` · `GetAsync` · `ApproveAsync` · `RejectAsync` · `RequestApprovalAsync` |
+| `client.ApiKeys` | Ағымдағы API кілті: құқықтары, мерзімі, айдағы шығыны және шақырулар неге өтпейтіні | `GetCurrentAsync` |
+| `client.Webhooks` | Ұйымның шығыс вебхуктары (Svix): мекенжайлар, оқиғалар каталогы, жеткізулер және қолтаңбаны тексеру | `ListEndpointsAsync / ListEndpointsAllAsync` · `CreateEndpointAsync` · `GetEndpointAsync` · `UpdateEndpointAsync` · `DeleteEndpointAsync` · `ListEndpointAttemptsAsync / ListEndpointAttemptsAllAsync` · `RotateEndpointSecretAsync` · `TestEndpointAsync` · `ListEventTypesAsync` · `ListMessagesAsync / ListMessagesAllAsync` · `ListMessageAttemptsAsync / ListMessageAttemptsAllAsync` · `ResendMessageAsync` |
+| `client.Chat` | ЖИ-бухгалтермен диалогтар: сұрақтар, ағынды чат (SSE), токендерді санау және тарих | `ListAsync / ListAllAsync` · `CreateAsync / CreateStreamAsync` · `CountTokensAsync` · `ListFilesAsync / ListFilesAllAsync` · `CreateUploadAsync` · `DeleteUploadAsync` · `PutUploadPartAsync` · `GetAsync` · `DeleteAsync` · `AnswerAsync / AnswerStreamAsync` · `ListEventsAsync` · `DownloadFileAsync` · `StopAsync` |
+| `client.Proposals` | ЖИ-бухгалтер ұсынған құжаттар: қарау, 1С-ке жазуды мақұлдау және қабылдамау | `ListAsync / ListAllAsync` · `ApproveBatchAsync` · `GetAsync` · `ApproveAsync` · `ExportAsync` · `RejectAsync` · `RequestApprovalAsync` |
 | `client.Feed` | Компанияның оқиғалар мен ұсыныстар таспасы (беттер және тікелей SSE ағыны) | `GetAsync / GetAllAsync` · `ListEventsAsync` |
-| `client.Batches` | Банк үзінді көшірмелерін, кіріс ЭШФ-ларды және DirectBank-ті өңдеу бумалары | `ListAsync / ListAllAsync` · `CreateBankStatementAsync` · `CreateEsfPurchasesAsync` · `GetAsync` · `ListEventsAsync` · `StopAsync` · `GetSummaryAsync` · `ListStatementsAsync / ListStatementsAllAsync` · `PollDirectbankAsync` |
+| `client.Batches` | Банк үзінді көшірмелерін, кіріс ЭШФ-ларды және DirectBank-ті өңдеу бумалары | `ListAsync / ListAllAsync` · `CreateBankStatementAsync` · `CreateEsfPurchasesAsync` · `GetAsync` · `ListEventsAsync` · `ExportAsync` · `StopAsync` · `GetSummaryAsync` · `ListStatementsAsync / ListStatementsAllAsync` · `PollDirectbankAsync` |
 | `client.Esf` | Кіріс және шығыс электрондық шот-фактуралар (ЭШФ АЖ) | `GetIncomingAsync / GetIncomingAllAsync` · `GetOutgoingAsync / GetOutgoingAllAsync` |
 | `client.Forms` | Салық нысандары (СЕН 100.00 және басқалары): құрастыру, ИСНА тексеруі және деректердегі алшақтықтар | `ListAsync` · `BuildAsync` · `ListDataGapsAsync` · `GetIsnaAsync` · `ListNotesAsync` |
 | `client.Onec` | Компанияның 1С базасына қосылу күйі | `GetStatusAsync` |
-| `client.Automations` | Компания автоматтандырулары: кіріс хуктар, сценарийлер, қадамдар тізбегі, іске қосулар және ЖИ дербестігінің деңгейі | `PostHookAsync` · `ListHooksAsync` · `CreateHookAsync` · `GetHookAsync` · `UpdateHookAsync` · `DeleteHookAsync` · `RotateHookAsync` · `TestHookAsync` · `ListRunsAsync / ListRunsAllAsync` · `GetRunAsync` · `CancelRunAsync` · `RetryRunAsync` · `ListScenariosAsync` · `CreateScenarioAsync` · `GetScenarioAsync` · `PutScenarioAsync` · `UpdateScenarioAsync` · `DeleteScenarioAsync` · `RunScenarioAsync` · `GetStateAsync` · `PutStateAsync` · `GetAutonomyAsync` · `PutAutonomyAsync` |
+| `client.Automations` | Компания автоматтандырулары: кіріс хуктар, сценарийлер, қадамдар тізбегі, іске қосулар және ЖИ дербестігінің деңгейі | `PostHookAsync` · `ListHooksAsync` · `CreateHookAsync` · `GetHookAsync` · `UpdateHookAsync` · `DeleteHookAsync` · `RotateHookAsync` · `TestHookAsync` · `ListRunsAsync / ListRunsAllAsync` · `GetRunAsync` · `CancelRunAsync` · `RetryRunAsync` · `ListScenariosAsync` · `CreateScenarioAsync` · `GetScenarioAsync` · `PutScenarioAsync` · `UpdateScenarioAsync` · `DeleteScenarioAsync` · `RunScenarioAsync` · `GetStateAsync` · `PutStateAsync` · `GetAutonomyAsync` |
 | `client.Verification` | Tungo құжаттарының электрондық қолтаңбасын ашық тексеру: код, файл, QR блогы бойынша және қолтаңба кілттері (API кілтісіз) | `ListKeysAsync` · `VerifyQrAsync` · `GetAsync` · `CheckAsync` |
-| `client.Releases` | Ашық жүктеулер тізімі: 1С кеңейтімі және Tungo Connector (API кілтісіз) | `ListAsync` |
 
 ## Басқа SDK-лар
 
@@ -339,7 +411,7 @@ Tungo платформасы API-інің келісімшартынан жас�
 | --- | --- | --- |
 | TypeScript | [tungo-sdk-typescript](https://github.com/TungoAI/tungo-sdk-typescript) | `@tungoai/sdk` |
 | Python | [tungo-sdk-python](https://github.com/TungoAI/tungo-sdk-python) | `tungoai` |
-| Go | [tungo-sdk-go](https://github.com/TungoAI/tungo-sdk-go) | `github.com/TungoAI/tungo-sdk-go` |
+| Go | [tungo-sdk-go](https://github.com/TungoAI/tungo-sdk-go) | `github.com/TungoAI/tungo-sdk-go/v2` |
 | Rust | [tungo-sdk-rust](https://github.com/TungoAI/tungo-sdk-rust) | `tungo-sdk` |
 | PHP | [tungo-sdk-php](https://github.com/TungoAI/tungo-sdk-php) | `tungo/sdk` |
 | Java | [tungo-sdk-java](https://github.com/TungoAI/tungo-sdk-java) | `kz.tungo:tungo-sdk` |
@@ -350,9 +422,9 @@ Tungo платформасы API-інің келісімшартынан жас�
 
 ## Нұсқалар және қолдау
 
-Кітапхана [семантикалық нұсқалауды](https://semver.org/) ұстанады. Аралық және түзету шығарылымдары үйлесімді: API толықтыру арқылы өседі, ал алынатын өріс не әдіс алдымен ескірген деп белгіленіп, кемінде алты ай сақталады. Үйлесімсіз өзгерістер тек жаңа жоғарғы нұсқада болады және ауысу нұсқауларымен бірге [өзгерістер тарихында](https://github.com/TungoAI/tungo-sdk-dotnet/blob/main/CHANGELOG.md) келтіріледі. Бұл README 1.0.0 нұсқасын сипаттайды.
+Кітапхана [семантикалық нұсқалауды](https://semver.org/) ұстанады. Аралық және түзету шығарылымдары үйлесімді: API толықтыру арқылы өседі, ал алынатын өріс не әдіс алдымен ескірген деп белгіленіп, кемінде алты ай сақталады. Үйлесімсіз өзгерістер тек жаңа жоғарғы нұсқада болады және ауысу нұсқауларымен бірге [өзгерістер тарихында](https://github.com/TungoAI/tungo-sdk-dotnet/blob/main/CHANGELOG.md) келтіріледі. Бұл README 2.0.0 нұсқасын сипаттайды.
 
-Код генератормен жасалады: мәселелер мен ұсыныстар туралы жасалған файлдарға түзету жібермей, [өтініштерге](https://github.com/TungoAI/tungo-sdk-dotnet/issues) жазыңыз. Осалдық туралы [қауіпсіздік саясаты](https://github.com/TungoAI/tungo-sdk-dotnet/blob/main/SECURITY.md) бойынша хабарлаңыз.
+Сұрақтар мен мәселелер бойынша [Tungo жеке кабинетіндегі](https://app.tungo.kz) қолдау қызметіне жүгініңіз. Код API келісімшартынан генератормен жасалады, ал жасалған файлға енгізілген түзету келесі генерация кезінде өшіріледі, сондықтан pull request жібермей, қажетті өзгерісті өтінішіңізде сипаттаңыз. Осалдық туралы [қауіпсіздік саясаты](https://github.com/TungoAI/tungo-sdk-dotnet/blob/main/SECURITY.md) бойынша хабарлаңыз.
 
 ## Лицензия
 

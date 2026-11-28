@@ -113,7 +113,7 @@ public sealed record ApiKeySelf
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required IReadOnlyList<string>? WriteKinds { get; init; }
 
-    /// <summary>Предел записи в 1С по ключу: сумма всех документов, одобренных ключом за день по Алматы, в тиынах. Документ с неизвестным исходом записи (1С не ответила) тоже считается. null — без предела</summary>
+    /// <summary>Предел записи в 1С по ключу: сумма всех документов, одобренных ключом за день по Алматы, в тиынах. Документ с неизвестным исходом записи (1С не ответила) тоже считается. Обязателен для ключа с proposals.approve (иначе 40…</summary>
     [JsonPropertyName("write_max_amount_per_day_tiyn")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required long? WriteMaxAmountPerDayTiyn { get; init; }

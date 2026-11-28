@@ -118,59 +118,6 @@ public sealed class ChatResource
         return Paginator.EnumerateAsync(token => ListFilesAsync(parameters, options, token), cancellationToken);
     }
 
-    private TungoRequest ListMentionsRequest(ChatListMentionsParams? parameters, RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Get, "/v1/companies/{co}/chat/mentions", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/mentions", TungoAuth.ApiKey);
-        var query = new QueryBuilder();
-        query.Add("limit", parameters?.Limit);
-        query.Add("q", parameters?.Q);
-        query.Add("types", parameters?.Types);
-        request.Query = query.ToString();
-        return request;
-    }
-
-    /// <summary>Что можно упомянуть через «@» (GET /v1/companies/{co}/chat/mentions).</summary>
-    public async Task<ChatMentionSearch> ListMentionsAsync(ChatListMentionsParams? parameters = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        var request = ListMentionsRequest(parameters, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatMentionSearch, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
-
-    private TungoRequest GetRatingOptionsRequest(ChatGetRatingOptionsParams? parameters, RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Get, "/v1/companies/{co}/chat/rating-options", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/rating-options", TungoAuth.ApiKey);
-        var query = new QueryBuilder();
-        query.Add("lang", parameters?.Lang?.Value);
-        request.Query = query.ToString();
-        return request;
-    }
-
-    /// <summary>Что нужно форме оценки: причины «вниз» и предел комментария (GET /v1/companies/{co}/chat/rating-options).</summary>
-    public async Task<ChatRatingOptions> GetRatingOptionsAsync(ChatGetRatingOptionsParams? parameters = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        var request = GetRatingOptionsRequest(parameters, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatRatingOptions, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
-
-    private TungoRequest ListSuggestionsRequest(ChatListSuggestionsParams? parameters, RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Get, "/v1/companies/{co}/chat/suggestions", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/suggestions", TungoAuth.ApiKey);
-        var query = new QueryBuilder();
-        query.Add("lang", parameters?.Lang?.Value);
-        request.Query = query.ToString();
-        return request;
-    }
-
-    /// <summary>Подсказки пустого чата (GET /v1/companies/{co}/chat/suggestions).</summary>
-    public async Task<ChatSuggestions> ListSuggestionsAsync(ChatListSuggestionsParams? parameters = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        var request = ListSuggestionsRequest(parameters, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatSuggestions, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
-
     private TungoRequest CreateUploadRequest(ChatUploadCreate body, RequestOptions? options)
     {
         var request = new TungoRequest(HttpMethod.Post, "/v1/companies/{co}/chat/uploads", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/uploads", TungoAuth.ApiKey);
@@ -229,26 +176,6 @@ public sealed class ChatResource
     {
         var request = GetRequest(id, options);
         var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatDialog, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
-
-    private TungoRequest UpdateRequest(string id, ChatDialogPatch body, RequestOptions? options)
-    {
-        var request = new TungoRequest(TungoRequest.Patch, "/v1/companies/{co}/chat/{id}", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/" + TungoPath.Segment(id, nameof(id)), TungoAuth.ApiKey);
-        request.SetJsonBody(body, TungoJsonContext.Shared.ChatDialogPatch);
-        return request;
-    }
-
-    /// <summary>Переименовать свой разговор (PATCH /v1/companies/{co}/chat/{id}).</summary>
-    public async Task<ChatDialogRenamed> UpdateAsync(string id, ChatDialogPatch body, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        if (body is null)
-        {
-            throw new ArgumentNullException(nameof(body));
-        }
-
-        var request = UpdateRequest(id, body, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatDialogRenamed, options, cancellationToken).ConfigureAwait(false);
         return value;
     }
 
@@ -315,72 +242,18 @@ public sealed class ChatResource
         return _client.Transport.Stream(request, TungoJsonContext.Tolerant.ChatEvent, true, options, cancellationToken);
     }
 
-    private TungoRequest RateMessageRequest(string id, string turn, ChatMessageRatingBody body, RequestOptions? options)
+    private TungoRequest DownloadFileRequest(string id, string file, RequestOptions? options)
     {
-        var request = new TungoRequest(HttpMethod.Put, "/v1/companies/{co}/chat/{id}/messages/{turn}/rating", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/" + TungoPath.Segment(id, nameof(id)) + "/messages/" + TungoPath.Segment(turn, nameof(turn)) + "/rating", TungoAuth.ApiKey);
-        request.SetJsonBody(body, TungoJsonContext.Shared.ChatMessageRatingBody);
+        var request = new TungoRequest(HttpMethod.Get, "/v1/companies/{co}/chat/{id}/files/{file}", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/" + TungoPath.Segment(id, nameof(id)) + "/files/" + TungoPath.Segment(file, nameof(file)), TungoAuth.ApiKey);
+        request.Accept = "*/*";
         return request;
     }
 
-    /// <summary>Оценить ответ ИИ: палец вверх или вниз (PUT /v1/companies/{co}/chat/{id}/messages/{turn}/rating).</summary>
-    public async Task<ChatMessageRated> RateMessageAsync(string id, string turn, ChatMessageRatingBody body, RequestOptions? options = null, CancellationToken cancellationToken = default)
+    /// <summary>Скачать файл, собранный ИИ. Returns the downloaded file: its bytes, the name from Content-Disposition, the content type and the response (GET /v1/companies/{co}/chat/{id}/files/{file}).</summary>
+    public async Task<DownloadedFile> DownloadFileAsync(string id, string file, RequestOptions? options = null, CancellationToken cancellationToken = default)
     {
-        if (body is null)
-        {
-            throw new ArgumentNullException(nameof(body));
-        }
-
-        var request = RateMessageRequest(id, turn, body, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatMessageRated, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
-
-    private TungoRequest DeleteMessageRatingRequest(string id, string turn, RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Delete, "/v1/companies/{co}/chat/{id}/messages/{turn}/rating", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/" + TungoPath.Segment(id, nameof(id)) + "/messages/" + TungoPath.Segment(turn, nameof(turn)) + "/rating", TungoAuth.ApiKey);
-        return request;
-    }
-
-    /// <summary>Снять свою оценку ответа (DELETE /v1/companies/{co}/chat/{id}/messages/{turn}/rating).</summary>
-    public async Task<ChatMessageRated> DeleteMessageRatingAsync(string id, string turn, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        var request = DeleteMessageRatingRequest(id, turn, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatMessageRated, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
-
-    private TungoRequest RateRequest(string id, ChatDialogRatingBody body, RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Put, "/v1/companies/{co}/chat/{id}/rating", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/" + TungoPath.Segment(id, nameof(id)) + "/rating", TungoAuth.ApiKey);
-        request.SetJsonBody(body, TungoJsonContext.Shared.ChatDialogRatingBody);
-        return request;
-    }
-
-    /// <summary>Оценить разговор целиком: от 1 до 5 (PUT /v1/companies/{co}/chat/{id}/rating).</summary>
-    public async Task<ChatDialogRated> RateAsync(string id, ChatDialogRatingBody body, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        if (body is null)
-        {
-            throw new ArgumentNullException(nameof(body));
-        }
-
-        var request = RateRequest(id, body, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatDialogRated, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
-
-    private TungoRequest DismissRatingRequest(string id, RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Post, "/v1/companies/{co}/chat/{id}/rating/dismiss", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/" + TungoPath.Segment(id, nameof(id)) + "/rating/dismiss", TungoAuth.ApiKey);
-        return request;
-    }
-
-    /// <summary>Не сейчас: закрыть предложение оценить разговор (POST /v1/companies/{co}/chat/{id}/rating/dismiss).</summary>
-    public async Task<ChatRatingDismissed> DismissRatingAsync(string id, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        var request = DismissRatingRequest(id, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatRatingDismissed, options, cancellationToken).ConfigureAwait(false);
-        return value;
+        var request = DownloadFileRequest(id, file, options);
+        return await _client.Transport.DownloadAsync(request, options, cancellationToken).ConfigureAwait(false);
     }
 
     private TungoRequest StopRequest(string id, RequestOptions? options)
@@ -394,20 +267,6 @@ public sealed class ChatResource
     {
         var request = StopRequest(id, options);
         var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatStopResult, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
-
-    private TungoRequest TranslateThinkingRequest(string id, string tid, RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Post, "/v1/companies/{co}/chat/{id}/thinking/{tid}/translate", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/" + TungoPath.Segment(id, nameof(id)) + "/thinking/" + TungoPath.Segment(tid, nameof(tid)) + "/translate", TungoAuth.ApiKey);
-        return request;
-    }
-
-    /// <summary>Перевести размышление на русский (POST /v1/companies/{co}/chat/{id}/thinking/{tid}/translate).</summary>
-    public async Task<ChatThinkingTranslation> TranslateThinkingAsync(string id, string tid, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        var request = TranslateThinkingRequest(id, tid, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatThinkingTranslation, options, cancellationToken).ConfigureAwait(false);
         return value;
     }
 }

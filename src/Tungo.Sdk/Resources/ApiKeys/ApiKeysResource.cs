@@ -3,7 +3,7 @@ using System.Text.Json;
 
 namespace Tungo.Sdk;
 
-/// <summary>Сведения о текущем ключе API и статистика его расхода</summary>
+/// <summary>Сведения о текущем ключе API: права, срок, траты месяца и почему вызовы не пройдут</summary>
 public sealed class ApiKeysResource
 {
     private readonly TungoClient _client;
@@ -24,42 +24,6 @@ public sealed class ApiKeysResource
     {
         var request = GetCurrentRequest(options);
         var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ApiKeySelf, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
-
-    private static TungoRequest GetCurrentUsageRequest(ApiKeysGetCurrentUsageParams? parameters, RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Get, "/v1/api-key/usage", "/v1/api-key/usage", TungoAuth.ApiKey);
-        var query = new QueryBuilder();
-        query.Add("from", parameters?.From);
-        query.Add("to", parameters?.To);
-        request.Query = query.ToString();
-        return request;
-    }
-
-    /// <summary>Расход ключа, по которому пришёл запрос (GET /v1/api-key/usage).</summary>
-    public async Task<ApiKeyUsage> GetCurrentUsageAsync(ApiKeysGetCurrentUsageParams? parameters = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        var request = GetCurrentUsageRequest(parameters, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ApiKeyUsage, options, cancellationToken).ConfigureAwait(false);
-        return value;
-    }
-
-    private TungoRequest GetUsageRequest(string id, ApiKeysGetUsageParams? parameters, RequestOptions? options)
-    {
-        var request = new TungoRequest(HttpMethod.Get, "/v1/workspaces/{ws}/api-keys/{id}/usage", "/v1/workspaces/" + TungoPath.Segment(_client.ResolveWorkspaceId(options), "workspaceId") + "/api-keys/" + TungoPath.Segment(id, nameof(id)) + "/usage", TungoAuth.ApiKey);
-        var query = new QueryBuilder();
-        query.Add("from", parameters?.From);
-        query.Add("to", parameters?.To);
-        request.Query = query.ToString();
-        return request;
-    }
-
-    /// <summary>Расход ключа за период (GET /v1/workspaces/{ws}/api-keys/{id}/usage).</summary>
-    public async Task<ApiKeyUsage> GetUsageAsync(string id, ApiKeysGetUsageParams? parameters = null, RequestOptions? options = null, CancellationToken cancellationToken = default)
-    {
-        var request = GetUsageRequest(id, parameters, options);
-        var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ApiKeyUsage, options, cancellationToken).ConfigureAwait(false);
         return value;
     }
 }
