@@ -11,6 +11,18 @@ public sealed record OneCStatus
     [JsonPropertyName("connected")]
     public required bool Connected { get; init; }
 
+    /// <summary>Действующая программа Tungo Connector компании; null — не привязана. Только сессии кабинета, по ключу API поля нет</summary>
+    [JsonPropertyName("connector")]
+    public OneCStatusConnector? Connector { get; init; }
+
+    /// <summary>Только сессии кабинета, по ключу API поля нет. Действующие входы расширения Tungo в базе подключения (свежие первыми): через программу — в той же базе, что за программой (ИдентификаторИнформационнойБазы и метка места); ч…</summary>
+    [JsonPropertyName("extension_logins")]
+    public IReadOnlyList<OneCStatusExtensionLoginItem>? ExtensionLogins { get; init; }
+
+    /// <summary>Только сессии кабинета, по ключу API поля нет. Через программу: есть свежий вход расширения в той же базе — пока программа не на связи, чат и одобрение того человека пойдут через расширение. Иначе false</summary>
+    [JsonPropertyName("fallback_ready")]
+    public bool? FallbackReady { get; init; }
+
     /// <summary>Как Tungo достаёт данные 1С: odata — живая 1С через интернет; connector — коробочная 1С в офисе через программу Tungo Connector; module — через расширение «Tungo в 1С», пока у человека открыта 1С; snapshot — загруженная …</summary>
     [JsonPropertyName("gateway")]
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]

@@ -35,6 +35,10 @@ public sealed record ProposalHeader
     [JsonPropertyName("entity_set")]
     public required string EntitySet { get; init; }
 
+    /// <summary>«По документу» расходного кассового ордера: удостоверение личности получателя</summary>
+    [JsonPropertyName("identity_document")]
+    public string? IdentityDocument { get; init; }
+
     /// <summary>The `net` property.</summary>
     [JsonPropertyName("net")]
     public required Money Net { get; init; }
@@ -50,6 +54,14 @@ public sealed record ProposalHeader
     /// <summary>Включают ли суммы строк НДС (реквизит СуммаВключаетНДС); нет — у документа такого реквизита нет</summary>
     [JsonPropertyName("prices_include_vat")]
     public bool? PricesIncludeVat { get; init; }
+
+    /// <summary>«Выдать» расходного или «Принято от» приходного кассового ордера — имя, которое печатается в ордере и по которому кассир выдаёт деньги</summary>
+    [JsonPropertyName("print_name")]
+    public string? PrintName { get; init; }
+
+    /// <summary>Стороны из строк табличных частей (кроме товаров и услуг): подотчётники платёжки, поставщики авансового отчёта</summary>
+    [JsonPropertyName("row_parties")]
+    public IReadOnlyList<ProposalRowParty>? RowParties { get; init; }
 
     /// <summary>The `total` property.</summary>
     [JsonPropertyName("total")]

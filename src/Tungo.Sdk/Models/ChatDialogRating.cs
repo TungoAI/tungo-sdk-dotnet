@@ -16,6 +16,11 @@ public sealed record ChatDialogRating
     [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
     public required string? Comment { get; init; }
 
+    /// <summary>Что было не так — ключ причины из GET …/chat/rating-options (только у оценки 1–3); null — не указано</summary>
+    [JsonPropertyName("reason")]
+    [JsonIgnore(Condition = JsonIgnoreCondition.Never)]
+    public required string? Reason { get; init; }
+
     /// <summary>Оценка разговора: от 1 (плохо) до 5 (отлично)</summary>
     [JsonPropertyName("score")]
     public required int Score { get; init; }

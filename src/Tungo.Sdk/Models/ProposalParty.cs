@@ -11,6 +11,10 @@ public sealed record ProposalParty
     [JsonPropertyName("bin")]
     public string? Bin { get; init; }
 
+    /// <summary>counterparty — контрагент; individual — физическое лицо (подотчётник, работник), имя тогда «Физическое лицо не найдено в 1С», если его нет. Нет — своя организация</summary>
+    [JsonPropertyName("kind")]
+    public ProposalPartyKind? Kind { get; init; }
+
     /// <summary>Название для показа. Не нашёлся в 1С — «Контрагент не найден в 1С»</summary>
     [JsonPropertyName("name")]
     public required string Name { get; init; }

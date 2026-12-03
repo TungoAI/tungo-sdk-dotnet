@@ -238,6 +238,8 @@ namespace Tungo.Sdk;
 [JsonSerializable(typeof(MyWorkspace))]
 [JsonSerializable(typeof(OneCCapability))]
 [JsonSerializable(typeof(OneCStatus))]
+[JsonSerializable(typeof(OneCStatusConnector))]
+[JsonSerializable(typeof(OneCStatusExtensionLoginItem))]
 [JsonSerializable(typeof(OneCStatusLastCheck))]
 [JsonSerializable(typeof(PlatformBalance))]
 [JsonSerializable(typeof(ProposalAccount))]
@@ -264,6 +266,7 @@ namespace Tungo.Sdk;
 [JsonSerializable(typeof(ProposalParty))]
 [JsonSerializable(typeof(ProposalPosting))]
 [JsonSerializable(typeof(ProposalResult))]
+[JsonSerializable(typeof(ProposalRowParty))]
 [JsonSerializable(typeof(ProposalSource))]
 [JsonSerializable(typeof(PublicVerification))]
 [JsonSerializable(typeof(PublicVerificationReplacedBy))]
@@ -843,6 +846,10 @@ internal sealed class TungoJsonContext
 
     internal JsonTypeInfo<OneCStatus> OneCStatus => Get<OneCStatus>();
 
+    internal JsonTypeInfo<OneCStatusConnector> OneCStatusConnector => Get<OneCStatusConnector>();
+
+    internal JsonTypeInfo<OneCStatusExtensionLoginItem> OneCStatusExtensionLoginItem => Get<OneCStatusExtensionLoginItem>();
+
     internal JsonTypeInfo<OneCStatusLastCheck> OneCStatusLastCheck => Get<OneCStatusLastCheck>();
 
     internal JsonTypeInfo<PlatformBalance> PlatformBalance => Get<PlatformBalance>();
@@ -894,6 +901,8 @@ internal sealed class TungoJsonContext
     internal JsonTypeInfo<ProposalPosting> ProposalPosting => Get<ProposalPosting>();
 
     internal JsonTypeInfo<ProposalResult> ProposalResult => Get<ProposalResult>();
+
+    internal JsonTypeInfo<ProposalRowParty> ProposalRowParty => Get<ProposalRowParty>();
 
     internal JsonTypeInfo<ProposalSource> ProposalSource => Get<ProposalSource>();
 

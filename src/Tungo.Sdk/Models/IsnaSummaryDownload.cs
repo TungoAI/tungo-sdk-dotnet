@@ -11,7 +11,7 @@ public sealed record IsnaSummaryDownload
     [JsonPropertyName("button")]
     public required string Button { get; init; }
 
-    /// <summary>Адрес экрана формы в приложении Tungo (/reporting/form?form=…&amp;period=…)</summary>
+    /// <summary>Адрес экрана формы в приложении Tungo (/c/co_…/reporting/form?form=…&amp;period=…)</summary>
     [JsonPropertyName("screen")]
     public required string Screen { get; init; }
 

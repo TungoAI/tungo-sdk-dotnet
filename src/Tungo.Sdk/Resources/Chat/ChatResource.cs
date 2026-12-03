@@ -151,16 +151,17 @@ public sealed class ChatResource
         await _client.Transport.SendAsync(request, options, cancellationToken).ConfigureAwait(false);
     }
 
-    private TungoRequest PutUploadPartRequest(string upload, string n, RequestOptions? options)
+    private TungoRequest PutUploadPartRequest(string upload, string n, ReadOnlyMemory<byte> body, RequestOptions? options)
     {
         var request = new TungoRequest(HttpMethod.Put, "/v1/companies/{co}/chat/uploads/{upload}/parts/{n}", "/v1/companies/" + TungoPath.Segment(_client.ResolveCompanyId(options), "companyId") + "/chat/uploads/" + TungoPath.Segment(upload, nameof(upload)) + "/parts/" + TungoPath.Segment(n, nameof(n)), TungoAuth.ApiKey);
+        request.SetRawBody(body, "application/octet-stream");
         return request;
     }
 
     /// <summary>Часть архива (PUT /v1/companies/{co}/chat/uploads/{upload}/parts/{n}).</summary>
-    public async Task<ChatUploadPart> PutUploadPartAsync(string upload, string n, RequestOptions? options = null, CancellationToken cancellationToken = default)
+    public async Task<ChatUploadPart> PutUploadPartAsync(string upload, string n, ReadOnlyMemory<byte> body, RequestOptions? options = null, CancellationToken cancellationToken = default)
     {
-        var request = PutUploadPartRequest(upload, n, options);
+        var request = PutUploadPartRequest(upload, n, body, options);
         var (value, _) = await _client.Transport.SendAsync(request, TungoJsonContext.Shared.ChatUploadPart, options, cancellationToken).ConfigureAwait(false);
         return value;
     }
